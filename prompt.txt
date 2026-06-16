@@ -1,0 +1,35 @@
+Objective: Build a high-performance Python utility to migrate millions of rows of historical Forex data from local CSV files into an existing PostgreSQL database.
+1. Database Credentials (to be used in .env):
+•
+Host: localhost
+•
+Port: 5432
+•
+Database: forexai
+•
+User: postgres  (Replace with your actual username)
+•
+Password: password (Replace with your actual password)
+2. Application Structure to create
+data_porter/
+  config/
+    .env             # Database connection strings
+  src/
+    models.py        # Must match SQLAlchemy schema from ForexAI (ohlcv_bars)
+    db_connector.py  # SQLAlchemy engine and session logic
+    processor.py     # Main migration logic: CSV -> DataFrame -> PostgreSQL
+  main.py            # Entry point: python main.py --file path/to/data.csv
+  requirements.txt   # sqlalchemy, pandas, psycopg2-binary, python-dotenv
+
+3. Functional Requirements:
+•
+Batch Ingestion: Use pandas and SQLAlchemy for high-speed transfers. Do not insert row-by-row; use chunks of 50,000 rows.
+•
+Deduplication: Use the ON CONFLICT DO NOTHING rule on the _pair_tf_ts_uc constraint to skip bars that already exist in the database.
+•
+Column Mapping: Map CSV columns (timestamp, open, high, low, close, volume) to the ohlcv_bars table. Ensure pair_id is correctly looked up from the currency_pairs table before insertion.
+•
+Validation: Verify that all timestamps are converted to UTC and all prices are valid floats greater than 0.
+•
+Progress Tracking: Show a real-time progress bar in the terminal during the transfer.
+4. Table Reference: The data must be inserted into the ohlcv_bars table which has these columns: id, pair_id, timeframe, timestamp, open, high, low, close, volume, spread_pips.
